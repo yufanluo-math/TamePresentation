@@ -1,0 +1,74 @@
+name: Pin CFSG and check Fi22 in TamePresentation
+on:
+  push:
+    branches: [pin-package-root-81c6918]
+permissions:
+  contents: read
+jobs:
+  pin:
+    if: github.repository == 'yufanluo-math/TamePresentation' && github.actor == 'yufanluo-math'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      revision: ${{ steps.apply.outputs.revision }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+      - name: Check the source inventory and publish the four-file update
+        id: apply
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = e08dd4750badb3be52dcccf4bed78e33c3d5c238
+          test "$(git ls-remote https://github.com/yufanluo-math/CFSG.git refs/heads/lean-4.36.0-certificate-paths | cut -f1)" = 81c69180d55b9d40852d25c04400198543106a06
+          python3 - <<'PY'
+          from pathlib import Path
+          old = 'f7e50d9de083f07e1ed61cbf778f2bdc0a92836a'
+          new = '81c69180d55b9d40852d25c04400198543106a06'
+          for name,count in zip(['lakefile.toml','lake-manifest.json','formalization.yaml','THIRD-PARTY.md'],[1,2,1,2]):
+              p=Path(name)
+              s=p.read_text()
+              assert s.count(old)==count
+              s=s.replace(old,new)
+              if name == 'formalization.yaml':
+                  s=s.replace('to .certdata and updates the readers.', 'to .certdata and resolves certificate paths from the CFSG package root when built as a dependency.')
+              if name == 'THIRD-PARTY.md':
+                  s+='\nNine certificate readers now use the CFSG package root determined by the calling Lean module. The fork exposes the existing `CFSG.KC.Repo.pkgRoot` helper for this purpose. This allows Lake to build CFSG from a parent project without copying data into that project. The [Lean 4.36.0 regression test](https://github.com/yufanluo-math/CFSG/actions/runs/52725491593) compiles the affected readers and `Certificates.Kernel.Sporadic.Fi22.F3152Bind` from a separate Lake project.\n'
+              p.write_text(s)
+          PY
+          git add -- lakefile.toml lake-manifest.json formalization.yaml THIRD-PARTY.md
+          git diff --cached --check
+          test "$(git write-tree)" = 7afe893351d377d2cc3a8254f5c4cb5556278735
+          python3 scripts/check_sources.py
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Pin the CFSG package-root fix for certificate data reads'
+          git push origin HEAD:refs/heads/main
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  integration:
+    needs: pin
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      LEAN_NUM_THREADS: 3
+      MATHLIB_NO_CACHE_ON_UPDATE: 1
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ needs.pin.outputs.revision }}
+          persist-credentials: false
+      - name: Test exact project, lockfile, and certificate path on Linux
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^{tree})" = 7afe893351d377d2cc3a8254f5c4cb5556278735
+          test ! -d .lake
+          test ! -d Certificates
+          sudo apt-get update -qq
+          sudo apt-get install -y elan zstd
+          elan toolchain install "$(cat lean-toolchain)"
+          lean --version
+          lake build +Certificates.Kernel.Sporadic.Fi22.F3152Bind:olean +CFSG.Certificates.Kernel.Common.LoadTree:olean +CFSG.Certificates.Kernel.Common.TextPiecesD:olean +CFSG.Certificates.Kernel.Common.TextRange:olean +CFSG.Certificates.Kernel.Common.Harness:olean +CFSG.Certificates.Kernel.BabyMonster.B64Gen:olean +CFSG.Certificates.Kernel.BabyMonster.PktGen:olean +CFSG.Certificates.Kernel.BabyMonster.Load:olean +CFSG.Certificates.Kernel.YModel.TextGen:olean +CFSG.Certificates.Kernel.YModel.TextSplit:olean +CFSG.Certificates.Kernel.Common.Repo:olean
+          test "$(git -C .lake/packages/cfsg rev-parse HEAD)" = 81c69180d55b9d40852d25c04400198543106a06
+          git diff --exit-code -- lakefile.toml lake-manifest.json
