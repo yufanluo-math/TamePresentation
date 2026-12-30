@@ -1,0 +1,52 @@
+name = "tamePresentation"
+version = "1.0.0"
+defaultTargets = ["TamePresentation"]
+fixedToolchain = true
+moreLeanArgs = ["--trust=0"]
+
+[leanOptions]
+autoImplicit = false
+
+# Match the revisions selected together by the two classification applications.
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti"
+rev = "d91980bdc255e6e50506be147ad9bcb88eb9fcc0"
+
+[[require]]
+name = "cfsg"
+git = "https://github.com/AxiomMath/CFSG"
+rev = "b78a4e29973b8eaa19bd9f951f597338d80ff356"
+
+# Challenge and Solution define the same names in separate environments.
+[[lean_lib]]
+name = "TameChallenge"
+
+[[lean_lib]]
+name = "TameSolution"
+
+[[lean_lib]]
+name = "TameArithmetic"
+roots = ["OAI"]
+globs = ["OAI.+"]
+
+[[lean_lib]]
+name = "TameGroupTheory"
+roots = ["CFSGCorollary", "TameGroups"]
+globs = ["CFSGCorollary.+", "TameGroups.+"]
+leanOptions = { relaxedAutoImplicit = false }
+
+[[lean_lib]]
+name = "TameFoundation"
+roots = ["Tame", "FiniteSimple"]
+globs = ["Tame.+", "FiniteSimple"]
+
+[[lean_lib]]
+name = "TamePresentation"
+roots = ["TamePresentation", "Harbater", "Statement", "ExtraReplay"]
+globs = ["TamePresentation", "Harbater.+", "Statement.+", "ExtraReplay.+"]

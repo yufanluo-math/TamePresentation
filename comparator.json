@@ -1,0 +1,15 @@
+{
+  "challenge_module": "TameChallenge",
+  "solution_module": "TameSolution",
+  "theorem_names": [
+    "TameSubmission.theorem_A",
+    "TameSubmission.corollary",
+    "TameSubmission.theorem_B"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

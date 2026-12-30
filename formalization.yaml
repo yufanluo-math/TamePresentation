@@ -1,0 +1,175 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: Finite presentation of tame Galois groups with restricted ramification
+  authors: ["Yufan Luo"]
+  responsible_maintainers: ["Yufan Luo"]
+  license: CC-BY-SA-4.0
+  description: >-
+    Let K be a number field and S a finite set of primes containing all archimedean
+    primes. Consider the Galois group of the maximal extension unramified outside S
+    and at most tamely ramified at the finite primes in S. Put x equal to the natural
+    logarithm of the product of the distinct rational primes below those finite primes.
+    We bound the minimum number of topological generators by C_K (1 + x/log(2+x))
+    and give a matching lower bound in order of magnitude along a sequence. Over
+    the rationals this yields Harbater's bound log N + C for finite quotients with
+    squarefree ramification support N. We also give a finite profinite presentation
+    and bound the difference between the minimum relation and generator numbers.
+
+sources:
+  - title: Finite presentation of tame Galois groups with restricted ramification
+    authors: ["Yufan Luo"]
+    id: "https://hexagonmath.org/2612.11387v1"
+    type: paper
+    location: "Theorem A, Corollary 1.2, Theorem B and Appendix A"
+    relationship: formalizes
+    license: CC-BY-SA-4.0
+    author_endorsement: participated
+    note: >-
+      The article and its electronic supplement supply the proof development.
+      This repository reorganizes the supplement into a Lake project and adds
+      a separate comparison of three declarations.
+  - title: "Galois groups with prescribed ramification"
+    authors: ["David Harbater"]
+    id: "https://www2.math.upenn.edu/~harbater/amsppre.pdf#page=10"
+    type: paper
+    location: "Conjecture 2.1"
+    relationship: background
+    note: "The conjecture addressed by Corollary 1.2."
+  - title: "Ramification in the inverse Galois problem"
+    authors: ["B. Pollak"]
+    id: "https://doi.org/10.1016/j.jnt.2020.06.009"
+    type: paper
+    location: "Section 3"
+    relationship: background
+    note: "Earlier case of groups containing a nilpotent subgroup of index at most three."
+  - title: "Presentations of Galois groups of maximal extensions with restricted ramification"
+    authors: ["Yuan Liu"]
+    id: "https://doi.org/10.2140/ant.2025.19.835"
+    type: paper
+    location: "Theorem 1.2 and Proposition 9.4"
+    relationship: background
+    note: "Presentation bounds for the full restricted-ramification group."
+  - title: "On the second partial global Euler–Poincaré characteristics for Galois cohomology"
+    authors: ["Yufan Luo"]
+    id: "https://arxiv.org/abs/2509.03218v2"
+    type: paper
+    location: "Theorem 1.2"
+    relationship: background
+    note: "The method for controlling relations used in Section 2 of the article."
+  - title: "Synthetic arithmetic cohomology I. Construction and Riemann–Roch"
+    authors: ["OpenAI"]
+    id: "https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Synthetic-arithmetic-cohomology-I-Construction-and-Riemann-Roch-December-25-2026/paper.pdf"
+    type: paper
+    location: "References in Appendix A of the article"
+    relationship: background
+    note: "Arithmetic inputs to the generation argument. See the Lean sources below."
+
+related_formalizations:
+  - id: "https://github.com/openai/math/tree/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI"
+    relationship: adapts
+    note: "Selected foundational modules from the supplement, ported to Lean 4.36.0."
+  - id: "https://github.com/openai/math/tree/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI"
+    relationship: adapts
+    note: "Synthetic arithmetic cohomology inputs. The appendix table identifies the cited declarations."
+  - id: "https://github.com/AxiomMath/CFSGCorollary/tree/22c642fc61d6a010107d71559357365cfc4459cf"
+    relationship: builds-on
+    note: "Two-generation of finite simple groups, with the solution file moved to TameGroups.Pair."
+  - id: "https://github.com/AxiomMath/LeanEval-solutions/blob/88fe48fb09ede5083add0877f1b2247f68c7a5dd/cfsg/LeanEval/Schreier/Main.lean"
+    relationship: builds-on
+    note: "The proof of the Schreier conjecture, under the module name TameGroups.SchreierProof."
+  - id: "https://github.com/AxiomMath/CFSG/tree/b78a4e29973b8eaa19bd9f951f597338d80ff356"
+    relationship: builds-on
+    note: "Certified classification used to discharge both finite-group inputs."
+  - id: "https://github.com/TauCetiProject/TauCeti/tree/d91980bdc255e6e50506be147ad9bcb88eb9fcc0"
+    relationship: builds-on
+    note: "The classification interface and results on the different of a number field."
+
+classification:
+  arxiv: ["math.NT", "math.GR"]
+  msc2020: ["11R32", "20E18"]
+
+status:
+  scope: >-
+    The three results below have proof terms in the supplement. The counts exclude
+    the three intentional placeholders in the isolated Comparator challenge.
+    The axiom lists reflect the supplement's checks and are enforced by the
+    default target. This Lake port still needs a clean full build and comparison.
+    No independent claim of novelty is made.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: TameSubmission.theorem_A
+      file: TameSolution.lean
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: comparator.json
+      literature_dependencies: []
+    - declaration: TameSubmission.corollary
+      file: TameSolution.lean
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: comparator.json
+      literature_dependencies: []
+    - declaration: TameSubmission.theorem_B
+      file: TameSolution.lean
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: comparator.json
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: manual
+      prompting_notes: >-
+        Yufan Luo proposed the quantitative refinement for Harbater's conjecture
+        and the application of his earlier Euler–Poincaré method to finite presentation.
+    - method: agent
+      framework: OpenAI ChatGPT
+      prompting_notes: >-
+        The author asked ChatGPT to apply synthetic arithmetic cohomology to
+        finite generation and to develop the two extensions into proofs.
+    - method: agent
+      framework: OpenAI Codex
+      tool_setup: >-
+        Assistance with developing and checking arguments, manuscript preparation,
+        Lean formalization, dependency ports and packaging for Lake and Comparator.
+  notes: The source record gives the author's account. Model versions and total cost are unavailable.
+
+fidelity:
+  divergences: >-
+    Theorem A includes a lower bound along a sequence in addition to the printed
+    upper bound. Its constant is nonnegative and may be increased by one.
+    The definitions for A and B ignore the archimedean entries of the support,
+    equivalent to adjoining all infinite places. ExtraReplay.Paper spells out
+    the paper convention. The corollary requires every infinite place and
+    quantifies over positive squarefree natural numbers, including one.
+    Theorem B uses a number field in Type and minimizes relations at the minimum
+    number of generators. The subtraction is in the integers. The comparison
+    covers these three results and does not test every intermediate exposition
+    in the manuscript.
+
+review:
+  status: self-assessed
+  notes: >-
+    The author's v1 provenance statement reports review of the main lines of
+    Sections 1–3. It does not claim a personal check of all details or the entire
+    Lean development. The new packaging has no independent certification here.
+
+alignment:
+  namespace: TameSubmission
+  statements:
+    - source: "Theorem A"
+      lean: TameSubmission.theorem_A
+      module: TameSolution
+      note: See Statement.theorem_A and Harbater.Article.theorem_A.
+    - source: "Corollary 1.2 (Harbater, Conjecture 2.1)"
+      lean: TameSubmission.corollary
+      module: TameSolution
+      note: See Statement.corollary and Harbater.Article.conjecture_2_1.
+    - source: "Theorem B"
+      lean: TameSubmission.theorem_B
+      module: TameSolution
+      note: See Statement.theorem_B and Harbater.Article.theorem_B.
