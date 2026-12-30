@@ -21,7 +21,7 @@ rev = "d91980bdc255e6e50506be147ad9bcb88eb9fcc0"
 [[require]]
 name = "cfsg"
 git = "https://github.com/yufanluo-math/CFSG"
-rev = "f7e50d9de083f07e1ed61cbf778f2bdc0a92836a"
+rev = "81c69180d55b9d40852d25c04400198543106a06"
 
 # Challenge and Solution define the same names in separate environments.
 [[lean_lib]]
