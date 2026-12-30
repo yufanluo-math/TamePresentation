@@ -20,8 +20,8 @@ rev = "d91980bdc255e6e50506be147ad9bcb88eb9fcc0"
 
 [[require]]
 name = "cfsg"
-git = "https://github.com/AxiomMath/CFSG"
-rev = "b78a4e29973b8eaa19bd9f951f597338d80ff356"
+git = "https://github.com/yufanluo-math/CFSG"
+rev = "f7e50d9de083f07e1ed61cbf778f2bdc0a92836a"
 
 # Challenge and Solution define the same names in separate environments.
 [[lean_lib]]

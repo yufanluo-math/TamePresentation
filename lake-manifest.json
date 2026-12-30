@@ -27,14 +27,14 @@
       "configFile": "lakefile.toml"
     },
     {
-      "url": "https://github.com/AxiomMath/CFSG",
+      "url": "https://github.com/yufanluo-math/CFSG",
       "type": "git",
       "subDir": null,
       "scope": "",
-      "rev": "b78a4e29973b8eaa19bd9f951f597338d80ff356",
+      "rev": "f7e50d9de083f07e1ed61cbf778f2bdc0a92836a",
       "name": "cfsg",
       "manifestFile": "lake-manifest.json",
-      "inputRev": "b78a4e29973b8eaa19bd9f951f597338d80ff356",
+      "inputRev": "f7e50d9de083f07e1ed61cbf778f2bdc0a92836a",
       "inherited": false,
       "configFile": "lakefile.toml"
     },

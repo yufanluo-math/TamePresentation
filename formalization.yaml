@@ -82,6 +82,9 @@ related_formalizations:
   - id: "https://github.com/AxiomMath/CFSG/tree/b78a4e29973b8eaa19bd9f951f597338d80ff356"
     relationship: builds-on
     note: "Certified classification used to discharge both finite-group inputs."
+  - id: "https://github.com/yufanluo-math/CFSG/tree/f7e50d9de083f07e1ed61cbf778f2bdc0a92836a"
+    relationship: adapts
+    note: The pinned fork renames 13 certificate tables to .certdata and updates the readers. All data and proof checks are preserved.
   - id: "https://github.com/TauCetiProject/TauCeti/tree/d91980bdc255e6e50506be147ad9bcb88eb9fcc0"
     relationship: builds-on
     note: "The classification interface and results on the different of a number field."
