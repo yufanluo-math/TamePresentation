@@ -1,0 +1,106 @@
+name: Pin the verified CFSG revision and test the final Lake project
+on:
+  push:
+    branches: [pin-cfsg-f7e50d9]
+permissions:
+  contents: read
+jobs:
+  pin:
+    if: github.repository == 'yufanluo-math/TamePresentation' && github.actor == 'yufanluo-math'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    outputs:
+      revision: ${{ steps.pin.outputs.revision }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+      - name: Publish only the four reviewed changes
+        id: pin
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = e53b865f11d157689179327a8d7024dc0c96b7fb
+          python3 - <<'PY'
+          from pathlib import Path
+          old = "b78a4e29973b8eaa19bd9f951f597338d80ff356"
+          new = "f7e50d9de083f07e1ed61cbf778f2bdc0a92836a"
+          url = "https://github.com/yufanluo-math/CFSG"
+          for f in ["lakefile.toml","lake-manifest.json"]:
+              p = Path(f)
+              s = p.read_text()
+              assert s.count(old) == (1 if f.endswith("toml") else 2)
+              assert s.count("https://github.com/AxiomMath/CFSG") == 1
+              p.write_text(s.replace(old,new).replace("https://github.com/AxiomMath/CFSG",url))
+          p = Path("formalization.yaml")
+          s = p.read_text()
+          i = s.index('  - id: "https://github.com/TauCetiProject/')
+          p.write_text(s[:i]+f'''  - id: "{url}/tree/{new}"
+              relationship: adapts
+              note: The pinned fork renames 13 certificate tables to .certdata and updates the readers. All data and proof checks are preserved.
+          '''+s[i:])
+          p = Path("THIRD-PARTY.md")
+          s = p.read_text()
+          p.write_text(s.replace("from a Git dependency.", "through the source-compatible fork described below.")+f'''
+          ## Certificate data paths
+
+          The [dependency revision]({url}/tree/{new}) is based on [AxiomMath/CFSG](https://github.com/AxiomMath/CFSG/tree/{old}) under [Apache-2.0]({url}/blob/{new}/LICENSE). The upstream .a suffix for finite-group tables conflicts with the archive suffix checked by Palomar. Thirteen data files now use .certdata. Eleven Lean files update only the paths and add a change notice. The [verification log](https://github.com/yufanluo-math/CFSG/actions/runs/52668674728) records identical Git objects for the 1,696,312 bytes of certificate data. All size checks, numerical checks and proofs are unchanged.
+          ''')
+          PY
+          git add -- lakefile.toml lake-manifest.json formalization.yaml THIRD-PARTY.md
+          test "$(git write-tree)" = c310057b2c767dd872d0b0031a2dc467e6624ccc
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Pin the CFSG certificate data paths and record the byte-preserving change'
+          git push origin HEAD:refs/heads/main
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  build:
+    needs: pin
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      LEAN_NUM_THREADS: 3
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ needs.pin.outputs.revision }}
+          persist-credentials: false
+      - name: Check source tree and dependency pins
+        run: |
+          test "$(git rev-parse HEAD^{tree})" = c310057b2c767dd872d0b0031a2dc467e6624ccc
+          test ! -e .lake
+          python3 scripts/check_sources.py
+      - name: Prepare disk for the classification library
+        uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be
+        with:
+          tool-cache: false
+      - name: Install the pinned Lean release via elan
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y elan zstd
+          elan toolchain install "$(cat lean-toolchain)"
+          lake --version
+          lean --version
+          df -h .
+      - name: Fetch dependencies and Mathlib cache
+        run: lake exe cache get
+        continue-on-error: true
+      - name: Check statements and ramification compatibility
+        run: lake build TameChallenge +Statement.Claim:olean +Tame.RamifiedProduct:olean
+      - name: Compile the certificate readers
+        run: >-
+          lake build +Certificates.Kernel.J3Gamma.ActData:olean
+          +Certificates.Kernel.PhanA3.ActData:olean +Certificates.Kernel.HSCover18010.ActData:olean
+          +Certificates.Kernel.PhanB3.CTData:olean +Certificates.Kernel.PhanB3.SGData:olean
+          +Certificates.Kernel.PhanD4Dce.CTData:olean
+          +Certificates.Kernel.Misc.Coset.RuRhoA.Data:olean +Certificates.Kernel.Misc.Coset.XU42HA.Data:olean
+          +Certificates.Kernel.Misc.Coset.XU62KA.Data:olean +Certificates.Kernel.Misc.Coset.XSz8HA.Data:olean
+          +Certificates.Kernel.Misc.Coset.SuzRho0A.Data:olean
+      - name: Build all default targets
+        if: success() || failure()
+        run: |
+          df -h .
+          lake build
+          git diff --exit-code -- lake-manifest.json
