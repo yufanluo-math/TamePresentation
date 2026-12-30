@@ -1,0 +1,71 @@
+name: Check modules independent of CFSG at e08dd47
+on:
+  push:
+    branches: [check-core-e08dd47]
+permissions:
+  contents: read
+jobs:
+  independent:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      LEAN_NUM_THREADS: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: e08dd4750badb3be52dcccf4bed78e33c3d5c238
+          persist-credentials: false
+      - name: Verify the pinned tree and select the independent modules
+        run: |
+          test "$(git rev-parse HEAD^{tree})" = c310057b2c767dd872d0b0031a2dc467e6624ccc
+          test ! -e .lake
+          python3 scripts/check_sources.py
+          python3 - <<'PY'
+          from scripts.check_sources import source_modules
+          from graphlib import TopologicalSorter
+          from pathlib import Path
+          import os, re
+          files = source_modules()
+          pattern = re.compile(r'^(?:(?:public|private|meta) +)*import +(?:all +)?([\w.]+)', re.M)
+          imports = {n: set(pattern.findall(p.read_text())) for n,p in files.items()}
+          depends = set()
+          for n in TopologicalSorter(imports).static_order():
+              if n.startswith(('CFSG.', 'Certificates.')) or depends.intersection(imports.get(n, set())):
+                  depends.add(n)
+          selected = set(files) - depends - {'TameChallenge'}
+          targets = selected - set().union(*(imports[n] for n in selected))
+          assert len(selected) == 8577 and len(targets) == 28
+          tmp = Path(os.environ['RUNNER_TEMP'])
+          (tmp/'targets').write_text(''.join('+' + n + ':olean\n' for n in sorted(targets)))
+          (tmp/'selected').write_text('\n'.join(sorted(selected)) + '\n')
+          print(len(selected), 'modules covered by', sorted(targets))
+          PY
+      - name: Prepare disk space on the ephemeral runner
+        uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be
+        with:
+          tool-cache: false
+      - name: Install Lean and populate the Mathlib cache
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y elan zstd
+          elan toolchain install "$(cat lean-toolchain)"
+          lean --version
+          lake exe cache get
+          df -h .
+      - name: Check 8577 modules without the classification dependency
+        run: |
+          mapfile -t targets < "$RUNNER_TEMP/targets"
+          lake build "${targets[@]}"
+          git diff --exit-code -- lake-manifest.json
+      - name: Check coverage of the fresh build
+        if: success() || failure()
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          names = (Path(os.environ['RUNNER_TEMP'])/'selected').read_text().splitlines()
+          missing = [n for n in names if not (Path('.lake/build/lib/lean')/(n.replace('.', '/')+'.olean')).is_file()]
+          print(len(names) - len(missing), 'of', len(names), 'selected modules built.')
+          print('This diagnostic excludes the 179 modules requiring CFSG and does not check the three final theorems.')
+          assert not missing, missing[:15]
+          PY
